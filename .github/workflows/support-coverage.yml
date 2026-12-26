@@ -45,6 +45,11 @@ jobs:
           bun-version: 1.4.5
       - name: Install validation dependencies
         run: bun install --frozen-lockfile
+      - name: Check source length and boundary cases
+        run: |
+          quality=node_modules/katana-render-validation/scripts/source-quality
+          python3 -B "$quality/file_length_test.py"
+          python3 -B "$quality/file_length.py" --root . --mode full
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.13.0'

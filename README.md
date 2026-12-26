@@ -36,4 +36,16 @@ output/fingerprintの `CARGO_PKG_VERSION` と `runtime-bundles.sha256` は compi
 色の解析では、2バイト単位で切り出す前にASCIIを確認します。マルチバイト文字を含む6バイトの
 入力でpanicしていたケースを、無効入力として扱う回帰テストに追加しました。
 
-契約クレートの初回公開までは、契約repoの検証済みコミットを固定してソースを検証します。
+契約クレートは crates.io の公開版を使用します。固定した版は `Cargo.toml` と `Cargo.lock` で確認できます。
+
+## ファイルの行数検査
+
+Linux のカバレッジ計測前に、テストと検証スクリプトを含む実装を全件検査します。
+上限は1ファイル200行です。ローカルでも同じ手順で境界値と実装を確認できます。
+
+```sh
+bun install --frozen-lockfile
+quality=node_modules/katana-render-validation/scripts/source-quality
+python3 -B "$quality/file_length_test.py"
+python3 -B "$quality/file_length.py" --root . --mode full
+```
