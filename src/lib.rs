@@ -8,6 +8,7 @@ pub mod resource_bytes;
 pub mod runtime;
 pub mod runtime_asset_materialization;
 pub mod runtime_resource_loader;
+mod system;
 #[cfg(feature = "test-support")]
 pub mod test_support;
 

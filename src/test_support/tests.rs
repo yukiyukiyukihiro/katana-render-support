@@ -42,12 +42,7 @@ fn environment_and_lock_failure_are_isolated_from_other_test_processes()
 fn environment_and_lock_child() {
     const KEY: &str = "KRR_SUPPORT_TEST_OVERRIDE";
     let root = tempfile::tempdir().expect("temporary test root");
-    let missing = missing_runtime_path(
-        root.path()
-            .file_name()
-            .and_then(std::ffi::OsStr::to_str)
-            .expect("temporary root name"),
-    );
+    let missing = missing_path(&root);
     assert!(!missing.exists());
 
     {
@@ -72,6 +67,15 @@ fn environment_and_lock_child() {
             .to_string()
             .contains("environment lock is poisoned")
     );
+}
+
+fn missing_path(root: &tempfile::TempDir) -> std::path::PathBuf {
+    let name = root
+        .path()
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .expect("temporary root name");
+    missing_runtime_path(name)
 }
 
 #[cfg(any(target_os = "macos", target_os = "linux"))]

@@ -63,13 +63,23 @@ impl SvgMetadataOps {
     }
 
     fn number(value: &str) -> Option<f32> {
-        value.trim().trim_end_matches("px").parse::<f32>().ok()
+        Self::coordinate(value.trim().trim_end_matches("px"))
+    }
+
+    fn coordinate(value: &str) -> Option<f32> {
+        match value.parse::<f32>() {
+            Ok(number) => Some(number),
+            Err(error) => {
+                tracing::debug!(%error, "SVG coordinate is not a number");
+                None
+            }
+        }
     }
 
     fn view_box_dimensions(view_box: &str) -> Result<(f32, f32), RenderError> {
         let numbers = view_box
             .split_whitespace()
-            .filter_map(|part| part.parse::<f32>().ok())
+            .filter_map(Self::coordinate)
             .collect::<Vec<_>>();
         if numbers.len() == VIEW_BOX_COMPONENT_COUNT {
             return Ok((
@@ -108,5 +118,16 @@ mod tests {
 
         let invalid_xml = SvgMetadataOps::parse("<svg>");
         assert!(invalid_xml.is_err());
+    }
+
+    #[test]
+    fn dimension_units_use_viewbox_and_pixels_take_precedence()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let fallback =
+            SvgMetadataOps::parse(r#"<svg width="100%" height="1em" viewBox="0 0 24 12"/>"#)?;
+        assert_eq!((fallback.width, fallback.height), (24.0, 12.0));
+        let px = SvgMetadataOps::parse(r#"<svg width="8px" height="5px" viewBox="0 0 24 12"/>"#)?;
+        assert_eq!((px.width, px.height), (8.0, 5.0));
+        Ok(())
     }
 }

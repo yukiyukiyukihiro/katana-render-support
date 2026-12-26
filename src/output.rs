@@ -38,7 +38,7 @@ impl RenderOutputFactory {
                 package_version,
                 runtime_bundles_checksum,
             )),
-            DiagramResult::Err { error, .. } => Err(RenderError::Runtime(error)),
+            DiagramResult::Err { error, .. } => Self::runtime_error(error),
             DiagramResult::NotInstalled {
                 kind,
                 download_url,
@@ -48,10 +48,12 @@ impl RenderOutputFactory {
                 download_url,
                 install_path,
             }),
-            _ => Err(RenderError::Runtime(
-                "unexpected diagram output".to_string(),
-            )),
+            _ => Self::runtime_error("unexpected diagram output".to_string()),
         }
+    }
+
+    fn runtime_error(error: String) -> Result<RenderOutput, RenderError> {
+        Err(RenderError::Runtime(error))
     }
 
     pub fn from_raw_string(
