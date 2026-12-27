@@ -1,10 +1,14 @@
 use std::fmt::Debug;
 
-#[track_caller]
-pub fn must<T, E: Debug>(result: Result<T, E>, description: &str) -> T {
-    match result {
-        Ok(value) => value,
-        Err(error) => std::panic::resume_unwind(Box::new(format!("{description}: {error:?}"))),
+pub struct TestVerdict;
+
+impl TestVerdict {
+    #[track_caller]
+    pub fn must<T, E: Debug>(result: Result<T, E>, description: &str) -> T {
+        match result {
+            Ok(value) => value,
+            Err(error) => std::panic::resume_unwind(Box::new(format!("{description}: {error:?}"))),
+        }
     }
 }
 
@@ -12,12 +16,15 @@ pub fn must<T, E: Debug>(result: Result<T, E>, description: &str) -> T {
 mod tests {
     #[test]
     fn fixture_verdict_returns_success_value() {
-        assert_eq!(super::must(Ok::<_, &str>(1), "sample fixture"), 1);
+        assert_eq!(
+            super::TestVerdict::must(Ok::<_, &str>(1), "sample fixture"),
+            1
+        );
     }
 
     #[test]
     #[should_panic(expected = "sample fixture: \"failure\"")]
     fn fixture_verdict_reports_failure_with_context() {
-        super::must(Err::<i32, _>("failure"), "sample fixture");
+        super::TestVerdict::must(Err::<i32, _>("failure"), "sample fixture");
     }
 }

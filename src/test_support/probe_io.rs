@@ -26,19 +26,23 @@ impl TempProbeDirectory {
     }
 }
 
-pub fn write_fresh_file(path: &Path, bytes: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
-    let mut file = std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)?;
-    file.write_all(bytes)?;
-    Ok(())
-}
+pub struct ProbeIo;
 
-pub fn sha256(bytes: &[u8]) -> String {
-    use sha2::{Digest, Sha256};
-    Sha256::digest(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+impl ProbeIo {
+    pub fn write_fresh_file(path: &Path, bytes: &[u8]) -> Result<(), Box<dyn std::error::Error>> {
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)?;
+        file.write_all(bytes)?;
+        Ok(())
+    }
+
+    pub fn sha256(bytes: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(bytes)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect()
+    }
 }

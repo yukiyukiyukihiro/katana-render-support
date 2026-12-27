@@ -1,6 +1,6 @@
 [package]
 name = "katana-render-support"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.96.0"
 description = "Shared resource loading, output handling, and test support for KatanA renderers"
@@ -28,7 +28,7 @@ path = "src/lib.rs"
 test-support = ["dep:nix", "dep:tempfile"]
 
 [dependencies]
-katana-render-contract = "=0.1.0"
+katana-render-contract = "=0.1.1"
 moka = { version = "0.12.16", features = ["sync"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

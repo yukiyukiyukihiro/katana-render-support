@@ -37,7 +37,7 @@ fn checked_in_bundled_resource() -> std::io::Result<&'static str> {
 fn bundled_resource_test_support_preserves_checked_in_source_identity() -> std::io::Result<()> {
     let dir = tempfile::tempdir()?;
     let path = dir.path().join("not-installed.js");
-    super::test_support::assert_bundled_resource_shares_the_same_immutable_source(
+    super::test_support::BundledResourceCheck::assert_bundled_resource_shares_the_same_immutable_source(
         &path,
         checked_in_bundled_resource,
     )

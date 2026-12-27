@@ -12,36 +12,40 @@ pub const HTML_PNG_PROBE: (&str, &str, &str) = (
     "KRR_HTML_RASTER_PROBE_PNG_PATH",
 );
 
-pub fn run_exact_probe(
-    fqn: &str,
-    environment: &[(&str, &PathBuf)],
-) -> TestResult<std::process::Output> {
-    let output = execute_probe(fqn, environment)?;
-    validate_probe_output(fqn, &output)?;
-    Ok(output)
-}
+pub struct ProbeProcess;
 
-pub fn execute_probe(
-    fqn: &str,
-    environment: &[(&str, &PathBuf)],
-) -> TestResult<std::process::Output> {
-    let mut command = crate::process::ProcessService::create_command(std::env::current_exe()?);
-    command.args([
-        "--ignored",
-        "--exact",
-        fqn,
-        "--test-threads=1",
-        "--quiet",
-        "--nocapture",
-    ]);
-    for (_, input_key, output_key) in [RECURSIVE_PROBE, HTML_PNG_PROBE] {
-        command.env_remove(input_key);
-        command.env_remove(output_key);
+impl ProbeProcess {
+    pub fn run_exact_probe(
+        fqn: &str,
+        environment: &[(&str, &PathBuf)],
+    ) -> TestResult<std::process::Output> {
+        let output = Self::execute_probe(fqn, environment)?;
+        validate_probe_output(fqn, &output)?;
+        Ok(output)
     }
-    for (key, value) in environment {
-        command.env(key, value);
+
+    pub fn execute_probe(
+        fqn: &str,
+        environment: &[(&str, &PathBuf)],
+    ) -> TestResult<std::process::Output> {
+        let mut command = crate::process::ProcessService::create_command(std::env::current_exe()?);
+        command.args([
+            "--ignored",
+            "--exact",
+            fqn,
+            "--test-threads=1",
+            "--quiet",
+            "--nocapture",
+        ]);
+        for (_, input_key, output_key) in [RECURSIVE_PROBE, HTML_PNG_PROBE] {
+            command.env_remove(input_key);
+            command.env_remove(output_key);
+        }
+        for (key, value) in environment {
+            command.env(key, value);
+        }
+        Ok(command.output()?)
     }
-    Ok(command.output()?)
 }
 
 fn validate_probe_output(fqn: &str, output: &std::process::Output) -> TestResult<()> {
@@ -73,7 +77,7 @@ fn exact_probe_runs_a_real_ignored_child_and_validates_one_result() -> TestResul
     let directory = tempfile::tempdir()?;
     let fixture = directory.path().join("probe.txt");
     std::fs::write(&fixture, b"probe child completed")?;
-    let output = run_exact_probe(fqn, &[("KRR_TEST_PROBE_INPUT", &fixture)])?;
+    let output = ProbeProcess::run_exact_probe(fqn, &[("KRR_TEST_PROBE_INPUT", &fixture)])?;
     assert!(
         std::str::from_utf8(&output.stdout)?.contains("probe child completed"),
         "probe did not read its input"
@@ -84,7 +88,7 @@ fn exact_probe_runs_a_real_ignored_child_and_validates_one_result() -> TestResul
 #[test]
 fn execute_probe_preserves_failed_child_diagnostics() -> TestResult<()> {
     let fqn = "test_support::probe_process::probe_process_failure_child";
-    let output = execute_probe(fqn, &[])?;
+    let output = ProbeProcess::execute_probe(fqn, &[])?;
     assert!(!output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("probe diagnostic"), "{stderr}");

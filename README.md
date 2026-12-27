@@ -36,4 +36,29 @@ output/fingerprintの `CARGO_PKG_VERSION` と `runtime-bundles.sha256` は compi
 色の解析では、2バイト単位で切り出す前にASCIIを確認します。マルチバイト文字を含む6バイトの
 入力でpanicしていたケースを、無効入力として扱う回帰テストに追加しました。
 
-契約クレートの初回公開までは、契約repoの検証済みコミットを固定してソースを検証します。
+契約クレートは crates.io の公開版を使用します。固定した版は `Cargo.toml` と `Cargo.lock` で確認できます。
+
+## ファイルの行数検査
+
+Linux のカバレッジ計測前に、テストと検証スクリプトを含む実装を全件検査します。
+上限は1ファイル200行です。ローカルでも同じ手順で境界値と実装を確認できます。
+
+```sh
+bun install --frozen-lockfile
+quality=node_modules/katana-render-validation/scripts/source-quality
+python3 -B "$quality/file_length_test.py"
+python3 -B "$quality/file_length.py" --root . --mode full
+```
+
+## 0.1.1 の検証用 API
+
+通常の描画とリソース読み込みの呼び出し方は変わりません。
+`test-support` 機能を使うテストでは、次の型を同じモジュールからインポートし、関連関数として呼び出します。
+
+| 型 | 移行対象 |
+| --- | --- |
+| `probe_process::ProbeProcess` | `run_exact_probe`、`execute_probe` |
+| `probe_io::ProbeIo` | `sha256`、`write_fresh_file` |
+| `katana_transfer::TransferFixture` | `env_guard`、`missing_runtime_path`、`test_error` |
+| `test_verdict::TestVerdict` | `must` |
+| `runtime_resource_loader::test_support::BundledResourceCheck` | `assert_bundled_resource_shares_the_same_immutable_source` |
