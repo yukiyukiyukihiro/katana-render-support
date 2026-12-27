@@ -49,3 +49,16 @@ quality=node_modules/katana-render-validation/scripts/source-quality
 python3 -B "$quality/file_length_test.py"
 python3 -B "$quality/file_length.py" --root . --mode full
 ```
+
+## 0.1.1 の検証用 API
+
+通常の描画とリソース読み込みの呼び出し方は変わりません。
+`test-support` 機能を使うテストでは、次の型を同じモジュールからインポートし、関連関数として呼び出します。
+
+| 型 | 移行対象 |
+| --- | --- |
+| `probe_process::ProbeProcess` | `run_exact_probe`、`execute_probe` |
+| `probe_io::ProbeIo` | `sha256`、`write_fresh_file` |
+| `katana_transfer::TransferFixture` | `env_guard`、`missing_runtime_path`、`test_error` |
+| `test_verdict::TestVerdict` | `must` |
+| `runtime_resource_loader::test_support::BundledResourceCheck` | `assert_bundled_resource_shares_the_same_immutable_source` |
